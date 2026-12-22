@@ -31,22 +31,20 @@ class LayerNorm(Module):
   def backward(self: LayerNorm,
                X: np.ndarray,
                dLoss_dModule: np.ndarray) -> np.ndarray:
-        X_t = X.T                                  
-        mu = np.mean(X_t, axis=-1, keepdims=True)  
-        var = np.var(X_t, axis=-1, keepdims=True)  
+        # normalize over the feature axis, same as forward
+        mu = np.mean(X, axis=-1, keepdims=True)
+        var = np.var(X, axis=-1, keepdims=True)
         inv_std = 1.0 / np.sqrt(var + self.epsilon)
 
-        x_hat = (X_t - mu) * inv_std 
+        x_hat = (X - mu) * inv_std
 
-        N = X.shape[0] 
-        dY_t = dLoss_dModule.T 
+        D = X.shape[-1]
 
-        d_xhat = dY_t * self.gamma 
+        d_xhat = dLoss_dModule * self.gamma
         sum_d_xhat = np.sum(d_xhat, axis=-1, keepdims=True) 
         sum_d_xhat_xhat = np.sum(d_xhat * x_hat, axis=-1, keepdims=True) 
 
-        dX_t = (1.0 / N) * inv_std * (N * d_xhat - sum_d_xhat - x_hat * sum_d_xhat_xhat) 
-        return dX_t.T 
+        return (1.0 / D) * inv_std * (D * d_xhat - sum_d_xhat - x_hat * sum_d_xhat_xhat)
   
   def parameters(self: LayerNorm) -> List[Parameter]:
      return list()

@@ -42,7 +42,7 @@ class BatchNorm(Module):
       sum_d_xhat = np.sum(d_xhat, axis=-1, keepdims=True)
       sum_d_xhat_xhat = np.sum(d_xhat * X_normalized, axis=-1, keepdims=True)
       dx = (1.0 / D) * inv_std * (D * d_xhat - sum_d_xhat - X_normalized * sum_d_xhat_xhat)
-      return dx
+      return dx.T
   
   def parameters(self: BatchNorm) -> List[Parameter]:
      return list()
